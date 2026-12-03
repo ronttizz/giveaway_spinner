@@ -19,6 +19,7 @@
   import ParticipantList from './lib/components/ParticipantList.svelte';
   import PrivacyNote from './lib/components/PrivacyNote.svelte';
   import Results from './lib/components/Results.svelte';
+  import UpdateBanner from './lib/components/UpdateBanner.svelte';
   import { i18n } from './lib/i18n/i18n.svelte';
   import { session } from './lib/stores/session.svelte';
 
@@ -66,6 +67,8 @@
   {/if}
 </div>
 
+<UpdateBanner />
+
 <ConfirmDialog
   bind:open={confirmReset}
   message={i18n.t.resetAllConfirm}
@@ -77,14 +80,16 @@
 />
 
 <style>
+  /* Full screen height minus any notch / home-indicator padding (see app.css). */
   .app {
-    min-height: 100dvh;
+    --screen-h: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    min-height: var(--screen-h);
     display: flex;
     flex-direction: column;
   }
   /* The draw view fills exactly one screen, no page scrolling. */
   .app.stage-mode {
-    height: 100dvh;
+    height: var(--screen-h);
   }
   header {
     display: flex;

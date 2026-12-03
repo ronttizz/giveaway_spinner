@@ -21,6 +21,7 @@
 
   let wheel: Wheel;
   let spinning = $state(false);
+  let resultBox: HTMLDivElement;
 
   let pending = $derived(session.state.pendingWinner);
   let showWinner = $derived(pending !== null && !spinning);
@@ -41,6 +42,23 @@
     spinning = true;
     await wheel.spinTo(winnerIndex);
     spinning = false;
+    // Move keyboard focus to the result (not to a button, so a stray key press
+    // can't accidentally start the next round). Screen readers read it out.
+    resultBox.focus();
+  }
+
+  /**
+   * Space = Draw, for presenters using a keyboard or clicker.
+   * Ignored while typing, when a button/link has focus (Space already presses
+   * it), in dialogs, while spinning, and while a winner is waiting.
+   */
+  function onKeydown(e: KeyboardEvent) {
+    if (e.key !== ' ' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('input, textarea, select, button, a, summary, dialog, [contenteditable]')) return;
+    if (!session.canDraw || spinning) return;
+    e.preventDefault(); // don't scroll the page
+    void spin();
   }
 
   function finish() {
@@ -56,13 +74,17 @@
   }
 </script>
 
-<div class="stage">
+<!-- SVELTE LESSON: <svelte:window> attaches event listeners to the window and
+     removes them automatically when this component is removed. -->
+<svelte:window onkeydown={onKeydown} />
+
+<main class="stage">
   <div class="wheel-area">
     <Wheel bind:this={wheel} entries={session.state.entries} label={i18n.t.wheelLabel(session.participantCount)} />
   </div>
 
   <div class="panel">
-    <div class="result" aria-live="assertive">
+    <div class="result" aria-live="assertive" tabindex="-1" bind:this={resultBox}>
       {#if showWinner && pending}
         <p class="winner-label">{i18n.t.winnerLabel(pending.round)}</p>
         <p class="winner-name">{pending.name}</p>
@@ -81,8 +103,12 @@
       <button
         class="primary big"
         onclick={spin}
-        disabled={!session.canDraw || spinning}>{i18n.t.drawButton}</button
+        disabled={!session.canDraw || spinning}
+        aria-keyshortcuts="Space">{i18n.t.drawButton}</button
       >
+      {#if session.canDraw && !spinning}
+        <p class="shortcut-hint">{i18n.t.drawShortcutHint}</p>
+      {/if}
       {#if !spinning && session.participantCount < MIN_PARTICIPANTS}
         <p class="hint">{i18n.t.minParticipants(MIN_PARTICIPANTS)}</p>
         <button onclick={ongotoparticipants}>{i18n.t.goToParticipants}</button>
@@ -111,7 +137,7 @@
 
     <p class="privacy">{i18n.t.privacyShort}</p>
   </div>
-</div>
+</main>
 
 <style>
   .stage {
@@ -155,6 +181,21 @@
   }
   .result {
     min-height: 1.5rem;
+    border-radius: var(--radius);
+  }
+  .result:focus {
+    outline: none; /* focus is only moved here programmatically */
+  }
+  .shortcut-hint {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  /* Touch screens have no Space bar: hide the tip there. */
+  @media (hover: none) {
+    .shortcut-hint {
+      display: none;
+    }
   }
   .winner-label {
     margin: 0;

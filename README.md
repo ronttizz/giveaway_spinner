@@ -57,6 +57,8 @@ src/
       DrawStage.svelte       Wheel + draw controls
       Results.svelte         Winners list + CSV export
       NameProblems.svelte    Shows why a name is not allowed
+      UpdateBanner.svelte    "New version available" / "Ready to work offline"
+    stores/pwa.svelte.ts     Service worker registration and update state
   config.ts                  Tweakable settings: spin timing, max name length
 ```
 
@@ -120,6 +122,24 @@ only the items in the table above. Re-run this check after adding any dependency
 | CSS modules / styled-components | A `<style>` block in the component, scoped automatically |
 
 Good starting points: the official interactive tutorial at svelte.dev/tutorial, and the `SVELTE LESSON` comments in this codebase.
+
+## Offline mode and updates
+
+After the first visit the service worker keeps a copy of the app, so it opens with no connection.
+It only runs in production builds: use `npm run build && npm run preview` to try it
+(`npm run dev` has no offline mode).
+
+When you deploy a new version, open copies of the app show a banner: **"A new version is
+available"** with *Update now* / *Later*. The app never reloads by itself, so a draw is never
+interrupted. Names and winners live in IndexedDB, so they survive the update.
+
+## Accessibility
+
+- Space draws a winner on the Draw screen (only when no winner is waiting, and never while typing).
+- After a spin, focus moves to the result so screen readers read the winner.
+- Wheel colors have at least 4.5:1 text contrast; spins are short for people who turn on
+  "reduce motion" in their system settings.
+- Checked with axe-core (WCAG 2.2 AA) on every screen in light and dark mode: no violations.
 
 ## Deploying
 

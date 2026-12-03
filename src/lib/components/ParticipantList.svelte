@@ -139,12 +139,14 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* 44 px: the recommended minimum touch target size. */
   .icon {
     border: none;
     background: transparent;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
     padding: 0;
+    flex-shrink: 0;
   }
   .empty {
     color: var(--muted);

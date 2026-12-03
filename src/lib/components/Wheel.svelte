@@ -31,11 +31,12 @@
     label,
   }: { entries: readonly Entry[]; label: string } = $props();
 
-  // Slice colors with a text color that has enough contrast on each.
+  // Slice colors, each with a text color that has at least 4.5:1 contrast
+  // (WCAG AA): red 5.0, yellow 9.9, green 5.0, blue 5.8.
   const PALETTE = [
     { fill: '#d32f2f', text: '#ffffff' },
     { fill: '#f9b825', text: '#1a1a1a' },
-    { fill: '#2e9e4f', text: '#ffffff' },
+    { fill: '#23803d', text: '#ffffff' },
     { fill: '#1565c0', text: '#ffffff' },
   ];
   const EMPTY_FILL = ['#c8c8cc', '#b4b4ba'];

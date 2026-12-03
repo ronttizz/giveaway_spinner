@@ -47,9 +47,11 @@ export default defineConfig({
     VitePWA({
       // Service worker caches every file of the app, so after one visit online
       // the app opens and works with no connection at all.
+      // 'prompt': a new version waits until the user taps "Update now"
+      // (see src/lib/stores/pwa.svelte.ts). Never reloads in the middle of a draw.
       registerType: 'prompt',
-      injectRegister: 'script', // a separate file, not inline, so the CSP allows it
-      includeAssets: ['favicon.svg'],
+      injectRegister: false, // registered from our own code instead
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webmanifest}'],
       },
@@ -62,7 +64,11 @@ export default defineConfig({
         scope: '.',
         background_color: '#ffffff',
         theme_color: '#ffffff',
-        icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
       },
     }),
   ],
