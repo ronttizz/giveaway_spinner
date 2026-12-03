@@ -1,0 +1,108 @@
+/* Global styles and design tokens. Component styles live inside each .svelte file.
+   The visual design gets its proper pass in Phase 7; these are clean defaults. */
+:root {
+  --text: #1a1a1a;
+  --muted: #5c5c5c;
+  --bg: #ffffff;
+  --border: #d6d6d6;
+  --accent: #3b2fc9;
+  --accent-text: #ffffff;
+  --danger: #b3261e;
+  --warn-text: #7a4b00;
+  --ok-text: #1e6b34;
+  --surface-warn: #fff4d6;
+  --surface-ok: #e9f6ec;
+  --radius: 10px;
+
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #f0f0f0;
+    --muted: #b0b0b0;
+    --bg: #161618;
+    --border: #3a3a3e;
+    --accent: #8b82ff;
+    --accent-text: #0e0e10;
+    --danger: #ff8a80;
+    --warn-text: #ffd27a;
+    --ok-text: #8fe0a5;
+    --surface-warn: #3a2f12;
+    --surface-ok: #15301d;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.5rem;
+}
+
+input:not([type='checkbox']) {
+  font: inherit;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button,
+.button {
+  font: inherit;
+  cursor: pointer;
+  display: inline-block;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+button.danger {
+  color: var(--danger);
+  border-color: currentColor;
+}
+
+:focus-visible,
+input.visually-hidden:focus-visible + .button {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Hidden visually but still read by screen readers and focusable. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
