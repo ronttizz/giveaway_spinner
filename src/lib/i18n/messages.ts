@@ -18,10 +18,8 @@ const en = {
 
   privacyTitle: 'Your data stays on this device',
   privacyBody:
-    'This app does not collect, send or store any information about you or the names you enter. ' +
-    'Names are saved only in this browser on this device, so they survive a refresh or a lost connection. ' +
-    'Nothing is ever uploaded. Clearing the list or your browser data deletes them for good.',
-
+    'This app never collects or sends any information about you or the names you enter. ' +
+    'Names are saved only in this browser on this device, so they survive a refresh or a lost connection.',
   nameRules: (max: number) =>
     `Allowed: letters, numbers, spaces, hyphens (-), underscores (_) and dots (.). Max ${max} characters.`,
   problemInvalidChars: (chars: string) => `Not allowed: ${chars}`,
@@ -33,6 +31,16 @@ const en = {
       : `Nothing was imported: ${count} names break the rules below. Fix them in the file and choose the file again.`,
   rowLabel: (row: number) => `Row ${row}`,
   andMore: (n: number) => `…and ${n} more`,
+  privacyMore: 'How your data is handled',
+  privacyPoints: [
+    'The names you enter or import, the winners and an unfinished draw are saved only in this browser on this device (in its IndexedDB storage), so they survive a refresh, a closed tab or a lost connection.',
+    'Your language choice is saved in this browser too, and the app keeps a copy of its own files so it works offline. Nothing else is stored.',
+    'Nothing you enter is ever sent anywhere. The app has no server, no accounts, no cookies, no analytics, no ads and no third-party content. The browser is told to block any connection to other sites.',
+    'CSV files you import are read on this device and never uploaded. Exported files are saved straight to this device.',
+    '“Start over” deletes all names and winners. To remove everything, including the language choice and the offline copy, clear this site’s data in your browser settings.',
+    'This website is hosted on GitHub Pages. Like most web hosts, GitHub logs the IP address of every visitor for security purposes when the page is loaded. GitHub never sees the names you enter.',
+  ],
+  githubPrivacyLink: 'GitHub’s privacy statement',
   addNameTitle: 'Add a name',
   addNameLabel: 'Name',
   addNameButton: 'Add',
@@ -120,10 +128,8 @@ const fi: Messages = {
 
   privacyTitle: 'Tietosi pysyvät tällä laitteella',
   privacyBody:
-    'Tämä sovellus ei kerää, lähetä eikä tallenna mitään tietoja sinusta tai syöttämistäsi nimistä. ' +
-    'Nimet tallennetaan vain tähän selaimeen tällä laitteella, joten ne säilyvät sivun päivityksen tai yhteyskatkon yli. ' +
-    'Mitään ei koskaan lähetetä verkkoon. Listan tai selaimen tietojen tyhjentäminen poistaa ne pysyvästi.',
-
+    'Tämä sovellus ei koskaan kerää eikä lähetä mitään tietoja sinusta tai syöttämistäsi nimistä. ' +
+    'Nimet tallennetaan vain tähän selaimeen tällä laitteella, joten ne säilyvät sivun päivityksen tai yhteyskatkon yli.',
   nameRules: (max) =>
     `Sallitut merkit: kirjaimet, numerot, välilyönti, yhdysmerkki (-), alaviiva (_) ja piste (.). Enintään ${max} merkkiä.`,
   problemInvalidChars: (chars) => `Kielletyt merkit: ${chars}`,
@@ -135,6 +141,16 @@ const fi: Messages = {
       : `Mitään ei tuotu: ${count} nimeä rikkoo alla olevia sääntöjä. Korjaa ne tiedostoon ja valitse tiedosto uudelleen.`,
   rowLabel: (row) => `Rivi ${row}`,
   andMore: (n) => `…ja ${n} muuta`,
+  privacyMore: 'Miten tietojasi käsitellään',
+  privacyPoints: [
+    'Syöttämäsi tai tuomasi nimet, voittajat ja kesken jäänyt arvonta tallennetaan vain tähän selaimeen tällä laitteella (selaimen IndexedDB-tallennustilaan), joten ne säilyvät sivun päivityksen, suljetun välilehden tai yhteyskatkon yli.',
+    'Myös kielivalintasi tallennetaan tähän selaimeen, ja sovellus säilyttää kopion omista tiedostoistaan, jotta se toimii ilman verkkoyhteyttä. Muuta ei tallenneta.',
+    'Mitään syöttämääsi ei koskaan lähetetä minnekään. Sovelluksella ei ole palvelinta, käyttäjätilejä, evästeitä, analytiikkaa, mainoksia eikä kolmansien osapuolten sisältöä. Selainta on käsketty estämään kaikki yhteydet muille sivustoille.',
+    'Tuomasi CSV-tiedostot luetaan tällä laitteella eikä niitä koskaan lähetetä. Viedyt tiedostot tallennetaan suoraan tälle laitteelle.',
+    '”Aloita alusta” poistaa kaikki nimet ja voittajat. Jos haluat poistaa kaiken, myös kielivalinnan ja offline-kopion, tyhjennä tämän sivuston tiedot selaimen asetuksista.',
+    'Tämä verkkosivusto toimii GitHub Pages -palvelussa. Kuten useimmat verkkopalvelimet, GitHub kirjaa turvallisuussyistä jokaisen kävijän IP-osoitteen sivua ladattaessa. GitHub ei koskaan näe syöttämiäsi nimiä.',
+  ],
+  githubPrivacyLink: 'GitHubin tietosuojaseloste',
   addNameTitle: 'Lisää nimi',
   addNameLabel: 'Nimi',
   addNameButton: 'Lisää',

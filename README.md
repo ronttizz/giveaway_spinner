@@ -27,7 +27,7 @@ To test on your phone on the same Wi-Fi: `npm run dev -- --host`, then open the 
 ```
 src/
   main.ts                    Entry point: loads saved data, then mounts the app
-  App.svelte                 Root layout (draw panel is temporary until Phase 4-5)
+  App.svelte                 Root layout: Participants / Draw / Results views
   app.css                    Global styles and color tokens (light + dark)
   lib/
     core/                    Plain TypeScript, no Svelte. All the rules live here.
@@ -52,8 +52,15 @@ src/
       NameEditor.svelte      Inline rename with duplicate warning
       ConfirmDialog.svelte   "Are you sure?" modal
       LanguageSwitch.svelte  English / Suomi
-      PrivacyNote.svelte     The privacy statement
+      PrivacyNote.svelte     The privacy statement (summary + details)
+      Wheel.svelte           The canvas wheel (hub off-screen left)
+      DrawStage.svelte       Wheel + draw controls
+      Results.svelte         Winners list + CSV export
+      NameProblems.svelte    Shows why a name is not allowed
+  config.ts                  Tweakable settings: spin timing, max name length
 ```
+
+Core files added later: `reel.ts` (wheel math), `export.ts` (CSV export), `validation.ts` (name rules).
 
 ## Adding or changing text
 
@@ -69,11 +76,34 @@ then refuses to compile until `fi` has it too.
 3. The wheel animation (coming in Phase 4) is then told where to stop. **The animation never decides the result.**
 4. The user chooses keep or remove, and the winner is added to the history.
 
-## Privacy, technically
+## Privacy
 
-- Data is stored only in the browser's IndexedDB on the device.
-- Production builds include a Content Security Policy (`vite.config.ts`) that makes the browser block any connection to another site.
-- No external fonts, CDNs or trackers. Everything is bundled.
+The in-app statement lives in `src/lib/i18n/messages.ts` (`privacyBody`, `privacyPoints`) and is
+shown by `src/lib/components/PrivacyNote.svelte`.
+
+What the app stores, all in the visitor's own browser:
+
+| What | Where | Removed by |
+|---|---|---|
+| Names, winners, unfinished draw, duplicate review | IndexedDB (`keyval-store`) | "Start over" / clearing site data |
+| Language choice | localStorage (`giveaway-spinner:locale`) | Clearing site data |
+| The app's own files (offline mode) | Cache Storage (service worker) | Clearing site data |
+
+How "nothing is sent" is enforced:
+
+- No backend, analytics, cookies, external fonts or CDNs; everything is bundled.
+- Production builds include a Content Security Policy (`vite.config.ts`) that makes the browser
+  block connections to any other site.
+- CSV files are read with the File API in the browser; exports are made with a local Blob download.
+
+Hosting note: GitHub Pages logs visitor IP addresses for security purposes when the page is
+loaded. The statement says so. The app itself never sends anything.
+
+### Privacy audit (last run: Phase 6)
+
+A full session (add names, import CSV, spin, export both files, switch language, reload offline)
+in a production build made **only same-origin GET requests**, set **no cookies**, and stored
+only the items in the table above. Re-run this check after adding any dependency.
 
 ## Svelte notes for React developers
 
