@@ -28,5 +28,6 @@
   "dependencies": {
     "idb-keyval": "^6.3.0",
     "papaparse": "^5.7.1"
-  }
+  },
+  "license": "MIT"
 }

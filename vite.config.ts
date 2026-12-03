@@ -1,4 +1,6 @@
 /// <reference types="vitest/config" />
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -37,13 +39,45 @@ function cspPlugin(): Plugin {
   };
 }
 
+/**
+ * The offline service worker (sw.js + workbox-*.js) is built separately by
+ * vite-plugin-pwa and contains Google's Workbox libraries (MIT). Vite's license
+ * file doesn't see them, so we append Workbox's notice ourselves.
+ */
+function workboxLicensePlugin(): Plugin {
+  return {
+    name: 'append-workbox-license',
+    apply: 'build',
+    writeBundle(options) {
+      const file = join(options.dir ?? 'dist', 'third-party-licenses.md');
+      if (!existsSync(file)) return;
+      const pkg = JSON.parse(readFileSync('node_modules/workbox-core/package.json', 'utf8'));
+      const text = readFileSync('node_modules/workbox-core/LICENSE', 'utf8').trim();
+      appendFileSync(
+        file,
+        `\n\n## Workbox (workbox-core, workbox-precaching, workbox-routing, workbox-strategies) - ${pkg.version} (MIT)\n\n` +
+          'Used in the offline service worker (sw.js, workbox-*.js).\n\n' +
+          text +
+          '\n',
+      );
+    },
+  };
+}
+
 export default defineConfig({
   // GitHub Pages serves project sites from /<repo-name>/. Set BASE_PATH when
   // building for it, e.g. BASE_PATH=/spinner/ npm run build
   base: process.env.BASE_PATH ?? '/',
+  build: {
+    // The libraries bundled into the app (Svelte, Papa Parse, idb-keyval...)
+    // require their license notices to be shipped with them. Vite collects
+    // them into this file, published next to the app.
+    license: { fileName: 'third-party-licenses.md' },
+  },
   plugins: [
     svelte(),
     cspPlugin(),
+    workboxLicensePlugin(),
     VitePWA({
       // Service worker caches every file of the app, so after one visit online
       // the app opens and works with no connection at all.

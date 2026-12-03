@@ -144,3 +144,11 @@ interrupted. Names and winners live in IndexedDB, so they survive the update.
 ## Deploying
 
 Build with the repository name as the base path, e.g. `BASE_PATH=/spinner/ npm run build`. Hosting setup to be decided.
+
+## License
+
+[MIT](LICENSE) © 2026 ronttizz
+
+The built app bundles open-source libraries (Svelte, Papa Parse, idb-keyval, Workbox). Their
+license notices are collected automatically at build time into `third-party-licenses.md`, which is
+published alongside the app (e.g. `https://<user>.github.io/<repo>/third-party-licenses.md`).
