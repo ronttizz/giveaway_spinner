@@ -3,7 +3,10 @@
   either add it anyway or change it.
 -->
 <script lang="ts">
+  import { MAX_NAME_LENGTH } from '../config';
   import { findMatches, normalizeName } from '../core/names';
+  import { validateName } from '../core/validation';
+  import NameProblems from './NameProblems.svelte';
   import { i18n } from '../i18n/i18n.svelte';
   import { session } from '../stores/session.svelte';
 
@@ -12,10 +15,13 @@
   let duplicateOf = $state<string | null>(null);
   let input: HTMLInputElement;
 
+  // Checked live while typing. An empty field isn't an error, just nothing to add.
+  let problems = $derived(validateName(name).filter((p) => p.kind !== 'empty'));
+
   function submit(e: SubmitEvent) {
     e.preventDefault();
     const clean = normalizeName(name);
-    if (!clean) return;
+    if (!clean || problems.length > 0) return;
     if (findMatches(session.state.entries, clean).length > 0) {
       duplicateOf = clean;
       return;
@@ -48,11 +54,15 @@
       oninput={() => (duplicateOf = null)}
       autocomplete="off"
       placeholder={i18n.t.addNameLabel}
+      aria-invalid={problems.length > 0}
+      aria-describedby="new-name-rules new-name-problems"
     />
-    <button type="submit" class="primary" disabled={!name.trim() || duplicateOf !== null}>
+    <button type="submit" class="primary" disabled={!name.trim() || problems.length > 0 || duplicateOf !== null}>
       {i18n.t.addNameButton}
     </button>
   </form>
+  <NameProblems {problems} id="new-name-problems" />
+  <p class="rules" id="new-name-rules">{i18n.t.nameRules(MAX_NAME_LENGTH)}</p>
 
   {#if duplicateOf}
     <div class="warning" role="alert">
@@ -71,6 +81,14 @@
   input {
     flex: 1;
     min-width: 0;
+  }
+  input[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+  .rules {
+    margin: 0.35rem 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
   }
   .warning {
     margin-top: 0.5rem;

@@ -5,8 +5,11 @@
 -->
 <script lang="ts">
   import { findMatches, normalizeName } from '../core/names';
+  import { validateName } from '../core/validation';
+  import NameProblems from './NameProblems.svelte';
   import { i18n } from '../i18n/i18n.svelte';
   import { session } from '../stores/session.svelte';
+  import { MAX_NAME_LENGTH } from '../config';
 
   let {
     entryId,
@@ -25,6 +28,7 @@
   let value = $state(initial);
   let warnedFor = $state<string | null>(null);
   let input: HTMLInputElement;
+  let problems = $derived(validateName(value));
 
   $effect(() => {
     input.focus();
@@ -34,7 +38,7 @@
   function save(e: SubmitEvent) {
     e.preventDefault();
     const name = normalizeName(value);
-    if (!name) return;
+    if (!name || problems.length > 0) return;
     const others = findMatches(session.state.entries, name).filter((m) => m.id !== entryId);
     if (others.length > 0 && warnedFor !== name) {
       warnedFor = name; // first click: warn
@@ -51,12 +55,15 @@
     oninput={() => (warnedFor = null)}
     onkeydown={(e) => e.key === 'Escape' && oncancel()}
     aria-label={i18n.t.addNameLabel}
+    aria-invalid={problems.length > 0}
+    title={i18n.t.nameRules(MAX_NAME_LENGTH)}
   />
-  <button type="submit">{warnedFor ? i18n.t.saveAnyway : i18n.t.save}</button>
+  <button type="submit" disabled={problems.length > 0}>{warnedFor ? i18n.t.saveAnyway : i18n.t.save}</button>
   <button type="button" onclick={oncancel}>{i18n.t.cancel}</button>
   {#if warnedFor}
     <span class="warn" role="alert">{i18n.t.duplicateWarning(warnedFor)}</span>
   {/if}
+  <NameProblems problems={problems.filter((p) => p.kind !== 'empty')} />
 </form>
 
 <style>
@@ -70,6 +77,9 @@
   input {
     flex: 1 1 10rem;
     min-width: 0;
+  }
+  input[aria-invalid='true'] {
+    border-color: var(--danger);
   }
   .warn {
     color: var(--warn-text);

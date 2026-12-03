@@ -19,6 +19,8 @@ const HEADER_WORDS = new Set([
 export interface ParsedCsv {
   /** Names in file order, cleaned up, empty cells skipped. Includes the first row. */
   names: string[];
+  /** For each name, the row (line) in the file it came from, counted from 1. */
+  rows: number[];
   /** True if the first name looks like a column header ("Name", "Nimi"...). */
   firstRowLooksLikeHeader: boolean;
   /** Number of names that came from the first row (to drop them if it's a header). */
@@ -68,20 +70,25 @@ export function detectDelimiter(text: string): (typeof SUPPORTED_DELIMITERS)[num
 export function parseNames(text: string): ParsedCsv {
   const result = Papa.parse<string[]>(text, {
     delimiter: detectDelimiter(text),
-    skipEmptyLines: 'greedy',
+    // Keep empty lines so record N is line N, for row numbers in error messages.
+    skipEmptyLines: false,
   });
   // Errors from Papa are about malformed quotes; it still returns its best
   // effort, which we keep. The user sees a preview before importing.
 
   const names: string[] = [];
+  const rows: number[] = [];
   let firstRowCount = 0;
   let seenFirstRow = false;
-  for (const row of result.data) {
+  result.data.forEach((row, rowIndex) => {
     let rowCount = 0;
     for (const cell of row) {
-      const name = normalizeName(cell ?? '');
+      // Our exports prefix names like "=x" or "-x" with an apostrophe so
+      // spreadsheet apps don't treat them as formulas; remove it again.
+      const name = normalizeName(cell ?? '').replace(/^'(?=[=+\-@])/, '');
       if (!name) continue;
       names.push(name);
+      rows.push(rowIndex + 1);
       rowCount++;
     }
     // "First row" = first row that actually contains a name.
@@ -89,12 +96,12 @@ export function parseNames(text: string): ParsedCsv {
       firstRowCount = rowCount;
       seenFirstRow = true;
     }
-  }
+  });
 
   const firstRowLooksLikeHeader =
     firstRowCount === 1 && HEADER_WORDS.has(names[0]?.toLocaleLowerCase() ?? '');
 
-  return { names, firstRowLooksLikeHeader, firstRowCount };
+  return { names, rows, firstRowLooksLikeHeader, firstRowCount };
 }
 
 /** Reads a File chosen by the user. */

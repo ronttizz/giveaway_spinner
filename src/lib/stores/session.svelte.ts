@@ -101,6 +101,10 @@ class SessionStore {
   resolveWinner(choice: AfterDrawChoice) {
     this.#update(core.resolveWinner(this.state, choice));
   }
+  /** Ends the drawing. An undecided last winner is recorded and kept in the list. */
+  finish() {
+    if (this.state.pendingWinner) this.resolveWinner('keep');
+  }
 }
 
 export const session = new SessionStore();

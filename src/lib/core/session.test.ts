@@ -25,6 +25,12 @@ describe('participants', () => {
     expect(s.nextId).toBe(3);
   });
 
+  it('refuses names that break the character rules, adding none', () => {
+    const s = addNames(createEmptySession(), ['Matti']);
+    expect(() => addNames(s, ['Liisa', 'Pekka, P'])).toThrow();
+    expect(() => renameEntry(s, 1, 'Matti?')).toThrow();
+  });
+
   it('allows duplicate names as separate entries', () => {
     const s = addNames(createEmptySession(), ['Matti', 'Matti']);
     expect(s.entries.map((e) => e.id)).toEqual([1, 2]);

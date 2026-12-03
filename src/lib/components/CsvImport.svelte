@@ -6,7 +6,10 @@
   `step` variable and use {#if} blocks for each. Like a tiny state machine.
 -->
 <script lang="ts">
+  import { MAX_NAME_LENGTH } from '../config';
   import { readNamesFromFile, type ParsedCsv } from '../core/csv';
+  import { findInvalidNames } from '../core/validation';
+  import NameProblems from './NameProblems.svelte';
   import { i18n } from '../i18n/i18n.svelte';
   import { session } from '../stores/session.svelte';
 
@@ -25,11 +28,16 @@
   const PREVIEW_COUNT = 8;
 
   // `$derived.by` is for derived values that need several statements.
-  let namesToImport = $derived.by(() => {
-    if (step.kind !== 'preview') return [];
-    const { names, firstRowCount } = step.parsed;
-    return skipHeader ? names.slice(firstRowCount) : names;
+  let toImport = $derived.by(() => {
+    if (step.kind !== 'preview') return { names: [], rows: [] };
+    const { names, rows, firstRowCount } = step.parsed;
+    const from = skipHeader ? firstRowCount : 0;
+    return { names: names.slice(from), rows: rows.slice(from) };
   });
+  let namesToImport = $derived(toImport.names);
+  // Rule: if ANY name breaks the character rules, nothing is imported.
+  let invalid = $derived(findInvalidNames(toImport.names, toImport.rows));
+  const MAX_SHOWN_INVALID = 20;
 
   async function onFileChosen() {
     const file = fileInput.files?.[0];
@@ -52,6 +60,7 @@
   }
 
   function confirmImport() {
+    if (invalid.length > 0) return;
     const { added, flagged } = session.importNames(namesToImport);
     doneMessage = i18n.t.importDone(added, flagged);
     step = { kind: 'idle' };
@@ -60,7 +69,7 @@
 
 <section aria-labelledby="import-title">
   <h2 id="import-title">{i18n.t.importTitle}</h2>
-  <p class="help">{i18n.t.importHelp}</p>
+  <p class="help">{i18n.t.importHelp} {i18n.t.nameRules(MAX_NAME_LENGTH)}</p>
 
   <input
     id="csv-file"
@@ -90,10 +99,29 @@
           <input type="checkbox" bind:checked={skipHeader} />
           {i18n.t.importFirstRowHeader}
         </label>
+        {#if invalid.length > 0}
+          <div class="invalid" role="alert">
+            <p><strong>{i18n.t.importInvalid(invalid.length)}</strong></p>
+            <ul>
+              {#each invalid.slice(0, MAX_SHOWN_INVALID) as bad, i (i)}
+                <li>
+                  <span class="row">{i18n.t.rowLabel(bad.row)}</span>
+                  <span class="bad-name">{bad.name}</span>
+                  <NameProblems problems={bad.problems} />
+                </li>
+              {/each}
+            </ul>
+            {#if invalid.length > MAX_SHOWN_INVALID}
+              <p>{i18n.t.andMore(invalid.length - MAX_SHOWN_INVALID)}</p>
+            {/if}
+          </div>
+        {/if}
         <div class="actions">
-          <button class="primary" onclick={confirmImport} disabled={namesToImport.length === 0}>
-            {i18n.t.importConfirm(namesToImport.length)}
-          </button>
+          {#if invalid.length === 0}
+            <button class="primary" onclick={confirmImport} disabled={namesToImport.length === 0}>
+              {i18n.t.importConfirm(namesToImport.length)}
+            </button>
+          {/if}
           <button onclick={() => (step = { kind: 'idle' })}>{i18n.t.cancel}</button>
         </div>
       </div>
@@ -118,6 +146,7 @@
   ol {
     margin: 0.25rem 0;
     font-size: 0.9rem;
+    overflow-wrap: anywhere;
   }
   .more {
     margin: 0 0 0.5rem 1.5rem;
@@ -135,6 +164,40 @@
   }
   .error {
     color: var(--danger);
+  }
+  .invalid {
+    margin: 0.5rem 0;
+    padding: 0.6rem 0.8rem;
+    border: 2px solid var(--danger);
+    border-radius: var(--radius);
+  }
+  .invalid p {
+    margin: 0 0 0.4rem;
+  }
+  .invalid ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 16rem;
+    overflow-y: auto;
+  }
+  .invalid li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 0.75rem;
+    padding: 0.3rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .invalid li :global(.problems) {
+    grid-column: 2;
+  }
+  .row {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .bad-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
   .done {
     color: var(--ok-text);

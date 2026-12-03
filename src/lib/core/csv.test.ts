@@ -36,6 +36,12 @@ describe('parseNames', () => {
     expect(parseNames('Matti\nLiisa').firstRowLooksLikeHeader).toBe(false);
   });
 
+  it('remembers the file row of every name, counting empty lines', () => {
+    const parsed = parseNames('Matti\n\nLiisa;Pekka\r\n\r\nVille\n');
+    expect(parsed.names).toEqual(['Matti', 'Liisa', 'Pekka', 'Ville']);
+    expect(parsed.rows).toEqual([1, 3, 3, 5]);
+  });
+
   it('counts names on the first row', () => {
     expect(parseNames('Matti;Liisa\nPekka').firstRowCount).toBe(2);
   });

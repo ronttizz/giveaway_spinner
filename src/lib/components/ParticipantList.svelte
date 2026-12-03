@@ -3,6 +3,7 @@
   tens of thousands of names scroll smoothly.
 -->
 <script lang="ts">
+  import { buildParticipantsCsv, downloadTextFile, participantsFileName } from '../core/export';
   import type { Entry } from '../core/types';
   import { i18n } from '../i18n/i18n.svelte';
   import { session } from '../stores/session.svelte';
@@ -20,15 +21,26 @@
     return session.state.entries.filter((e) => e.name.toLocaleLowerCase().includes(q));
   });
   let flaggedIds = $derived(new Set(session.duplicateReview));
+  let savedMessage = $state('');
+
+  function exportNames() {
+    const fileName = participantsFileName();
+    downloadTextFile(buildParticipantsCsv(session.state.entries, i18n.t.csvName), fileName);
+    savedMessage = i18n.t.exportDone(fileName);
+  }
 </script>
 
 <section aria-labelledby="list-title">
   <div class="heading">
     <h2 id="list-title">{i18n.t.participantsTitle(session.participantCount)}</h2>
     {#if session.participantCount > 0}
-      <button class="danger" onclick={() => (confirmClear = true)}>{i18n.t.clearList}</button>
+      <div class="heading-actions">
+        <button onclick={exportNames} title={i18n.t.exportNamesHelp}>{i18n.t.exportNames}</button>
+        <button class="danger" onclick={() => (confirmClear = true)}>{i18n.t.clearList}</button>
+      </div>
     {/if}
   </div>
+  {#if savedMessage}<p class="saved" aria-live="polite">{savedMessage}</p>{/if}
 
   {#if session.participantCount === 0}
     <p class="empty">{i18n.t.noParticipants}</p>
@@ -91,9 +103,19 @@
 <style>
   .heading {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
+    gap: 0.5rem 1rem;
+  }
+  .heading-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .saved {
+    color: var(--ok-text);
+    margin: 0 0 0.5rem;
+    font-size: 0.9rem;
   }
   input[type='search'] {
     width: 100%;

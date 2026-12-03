@@ -4,6 +4,7 @@
  * Svelte layer simply replace its state with the result.
  */
 import { findDuplicateGroups, normalizeName } from './names';
+import { isValidName } from './validation';
 import { secureRandomInt, type RandomInt } from './random';
 import type { AfterDrawChoice, Entry, SessionState, Winner } from './types';
 
@@ -14,14 +15,18 @@ export function createEmptySession(): SessionState {
   return { version: 1, entries: [], winners: [], nextId: 1, pendingWinner: null, duplicateReview: [] };
 }
 
-/** Adds names as new entries. Blank names are skipped. Duplicates are NOT checked here; the UI asks first. */
+/**
+ * Adds names as new entries. Blank names are skipped. Duplicates are NOT
+ * checked here; the UI asks first. Throws if any name breaks the character
+ * rules (the UI checks first too; this is a safety net), adding none of them.
+ */
 export function addNames(state: SessionState, names: readonly string[]): SessionState {
+  const cleaned = names.map(normalizeName).filter((n) => n !== '');
+  const invalid = cleaned.find((n) => !isValidName(n));
+  if (invalid !== undefined) throw new Error(`Name not allowed: ${invalid}`);
+
   let nextId = state.nextId;
-  const added: Entry[] = [];
-  for (const raw of names) {
-    const name = normalizeName(raw);
-    if (name) added.push({ id: nextId++, name });
-  }
+  const added: Entry[] = cleaned.map((name) => ({ id: nextId++, name }));
   if (added.length === 0) return state;
   return { ...state, entries: [...state.entries, ...added], nextId };
 }
@@ -73,6 +78,7 @@ export function removeEntries(state: SessionState, ids: Iterable<number>): Sessi
 export function renameEntry(state: SessionState, id: number, newName: string): SessionState {
   const name = normalizeName(newName);
   if (!name) throw new Error('Name cannot be empty');
+  if (!isValidName(name)) throw new Error(`Name not allowed: ${name}`);
   return {
     ...state,
     entries: state.entries.map((e) => (e.id === id ? { ...e, name } : e)),

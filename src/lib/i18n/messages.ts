@@ -8,6 +8,13 @@
 const en = {
   appTitle: 'Giveaway Spinner',
   language: 'Language',
+  viewParticipants: 'Participants',
+  viewDraw: 'Draw',
+  views: 'Views',
+  privacyShort: '🔒 Names stay on this device. Nothing is collected or sent.',
+  wheelLabel: (count: number) => `Prize wheel with ${count} names`,
+  spinning: 'Spinning…',
+  goToParticipants: 'Add participants',
 
   privacyTitle: 'Your data stays on this device',
   privacyBody:
@@ -15,6 +22,17 @@ const en = {
     'Names are saved only in this browser on this device, so they survive a refresh or a lost connection. ' +
     'Nothing is ever uploaded. Clearing the list or your browser data deletes them for good.',
 
+  nameRules: (max: number) =>
+    `Allowed: letters, numbers, spaces, hyphens (-), underscores (_) and dots (.). Max ${max} characters.`,
+  problemInvalidChars: (chars: string) => `Not allowed: ${chars}`,
+  problemTooLong: (length: number, max: number) => `Too long: ${length} characters (max ${max})`,
+  problemNoLetterOrDigit: 'Must contain at least one letter or number',
+  importInvalid: (count: number) =>
+    count === 1
+      ? 'Nothing was imported: 1 name breaks the rules below. Fix it in the file and choose the file again.'
+      : `Nothing was imported: ${count} names break the rules below. Fix them in the file and choose the file again.`,
+  rowLabel: (row: number) => `Row ${row}`,
+  andMore: (n: number) => `…and ${n} more`,
   addNameTitle: 'Add a name',
   addNameLabel: 'Name',
   addNameButton: 'Add',
@@ -24,7 +42,7 @@ const en = {
 
   importTitle: 'Import from a CSV file',
   importHelp:
-    'One name per entry. Names can be on separate lines or separated by comma, semicolon, tab or |.',
+    'One name per entry. Names can be on separate lines or separated by comma, semicolon, tab or |. If any name breaks the rules, nothing is imported.',
   chooseFile: 'Choose file',
   importReading: 'Reading file…',
   importError: 'Could not read the file. Make sure it is a CSV or text file.',
@@ -59,6 +77,8 @@ const en = {
   remove: 'Remove',
   removeName: (name: string) => `Remove ${name}`,
   editName: (name: string) => `Edit ${name}`,
+  exportNames: 'Export names',
+  exportNamesHelp: 'Save the list as a CSV file to import on another device.',
   clearList: 'Clear list',
   clearListConfirm: (count: number) => `Remove all ${count} names? This cannot be undone.`,
   confirmClear: 'Yes, clear list',
@@ -71,6 +91,15 @@ const en = {
   winnersTitle: 'Winners',
   keptInList: 'kept in list',
   removedFromList: 'removed from list',
+  finish: 'Finish',
+  resultsTitle: (count: number) => `Winners (${count})`,
+  noWinners: 'No winners drawn yet.',
+  exportCsv: 'Export as CSV',
+  exportDone: (file: string) => `Saved ${file} to your device.`,
+  backToDraw: 'Back to draw',
+  csvRound: '#',
+  csvName: 'Name',
+  csvDrawnAt: 'Drawn at',
   resetAll: 'Start over',
   resetAllConfirm: 'Clear all names and winners? This cannot be undone.',
   confirmReset: 'Yes, start over',
@@ -81,6 +110,13 @@ export type Messages = typeof en;
 const fi: Messages = {
   appTitle: 'Arvontapyörä',
   language: 'Kieli',
+  viewParticipants: 'Osallistujat',
+  viewDraw: 'Arvonta',
+  views: 'Näkymät',
+  privacyShort: '🔒 Nimet pysyvät tällä laitteella. Mitään ei kerätä eikä lähetetä.',
+  wheelLabel: (count) => `Arvontapyörä, jossa on ${count} nimeä`,
+  spinning: 'Pyörii…',
+  goToParticipants: 'Lisää osallistujia',
 
   privacyTitle: 'Tietosi pysyvät tällä laitteella',
   privacyBody:
@@ -88,6 +124,17 @@ const fi: Messages = {
     'Nimet tallennetaan vain tähän selaimeen tällä laitteella, joten ne säilyvät sivun päivityksen tai yhteyskatkon yli. ' +
     'Mitään ei koskaan lähetetä verkkoon. Listan tai selaimen tietojen tyhjentäminen poistaa ne pysyvästi.',
 
+  nameRules: (max) =>
+    `Sallitut merkit: kirjaimet, numerot, välilyönti, yhdysmerkki (-), alaviiva (_) ja piste (.). Enintään ${max} merkkiä.`,
+  problemInvalidChars: (chars) => `Kielletyt merkit: ${chars}`,
+  problemTooLong: (length, max) => `Liian pitkä: ${length} merkkiä (enintään ${max})`,
+  problemNoLetterOrDigit: 'Nimessä pitää olla vähintään yksi kirjain tai numero',
+  importInvalid: (count) =>
+    count === 1
+      ? 'Mitään ei tuotu: 1 nimi rikkoo alla olevia sääntöjä. Korjaa se tiedostoon ja valitse tiedosto uudelleen.'
+      : `Mitään ei tuotu: ${count} nimeä rikkoo alla olevia sääntöjä. Korjaa ne tiedostoon ja valitse tiedosto uudelleen.`,
+  rowLabel: (row) => `Rivi ${row}`,
+  andMore: (n) => `…ja ${n} muuta`,
   addNameTitle: 'Lisää nimi',
   addNameLabel: 'Nimi',
   addNameButton: 'Lisää',
@@ -97,7 +144,7 @@ const fi: Messages = {
 
   importTitle: 'Tuo CSV-tiedostosta',
   importHelp:
-    'Yksi nimi per kohta. Nimet voivat olla omilla riveillään tai eroteltuina pilkulla, puolipisteellä, sarkaimella tai |-merkillä.',
+    'Yksi nimi per kohta. Nimet voivat olla omilla riveillään tai eroteltuina pilkulla, puolipisteellä, sarkaimella tai |-merkillä. Jos yksikin nimi rikkoo sääntöjä, mitään ei tuoda.',
   chooseFile: 'Valitse tiedosto',
   importReading: 'Luetaan tiedostoa…',
   importError: 'Tiedostoa ei voitu lukea. Varmista, että se on CSV- tai tekstitiedosto.',
@@ -132,6 +179,8 @@ const fi: Messages = {
   remove: 'Poista',
   removeName: (name) => `Poista ${name}`,
   editName: (name) => `Muokkaa nimeä ${name}`,
+  exportNames: 'Vie nimet',
+  exportNamesHelp: 'Tallenna lista CSV-tiedostoksi, jonka voit tuoda toiselle laitteelle.',
   clearList: 'Tyhjennä lista',
   clearListConfirm: (count) => `Poistetaanko kaikki ${count} nimeä? Tätä ei voi perua.`,
   confirmClear: 'Kyllä, tyhjennä',
@@ -144,6 +193,15 @@ const fi: Messages = {
   winnersTitle: 'Voittajat',
   keptInList: 'pidetty listalla',
   removedFromList: 'poistettu listalta',
+  finish: 'Lopeta',
+  resultsTitle: (count) => `Voittajat (${count})`,
+  noWinners: 'Voittajia ei ole vielä arvottu.',
+  exportCsv: 'Vie CSV-tiedostoksi',
+  exportDone: (file) => `${file} tallennettiin laitteellesi.`,
+  backToDraw: 'Takaisin arvontaan',
+  csvRound: '#',
+  csvName: 'Nimi',
+  csvDrawnAt: 'Arvottu',
   resetAll: 'Aloita alusta',
   resetAllConfirm: 'Tyhjennetäänkö kaikki nimet ja voittajat? Tätä ei voi perua.',
   confirmReset: 'Kyllä, aloita alusta',
